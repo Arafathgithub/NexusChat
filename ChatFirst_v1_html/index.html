@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Chat - MCP Command Center</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+</head>
+<body>
+
+    <!-- New Toggling Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#" title="Home"><span class="icon">🏠</span><span class="text">Home</span></a></li>
+            <li><a href="#" id="projects-btn" title="Projects"><span class="icon">📁</span><span class="text">Projects</span></a></li>
+            <li><a href="#" id="settings-btn" title="Settings"><span class="icon">⚙️</span><span class="text">Settings</span></a></li>
+        </ul>
+    </nav>
+
+    <div class="app-container">
+        <!-- Left Side: Chat Panel -->
+        <div class="chat-panel">
+            <header class="panel-header">
+                <div class="header-left-group">
+                    <button id="sidebar-toggle-btn" class="sidebar-toggle" title="Toggle Menu">☰</button>
+                    <div class="app-branding">
+                        <div class="app-logo"></div>
+                        <h2>Nexus Chat</h2>
+                    </div>
+                </div>
+
+                <div class="server-connector">
+                    <label for="server-select">Server:</label>
+                    <select id="server-select">
+                        <option value="mcp-prod-1">MCP-PROD-1</option>
+                        <option value="mcp-staging">MCP-STAGING</option>
+                        <option value="tool-a">Tool-A</option>
+                        <option value="localhost">Localhost</option>
+                    </select>
+                    <span class="connection-status connected"></span>
+                </div>
+            </header>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Chat messages will be appended here by JavaScript -->
+            </div>
+            <footer class="chat-input-area">
+                <form id="chat-form">
+                    <div class="textarea-container">
+                        <textarea id="message-input" placeholder="Type your message here..." required></textarea>
+                        <button id="voice-input-btn" type="button" class="voice-btn" title="Voice Input">🎤</button>
+                    </div>
+                    <button type="submit" class="send-btn" title="Send Message">&#10148;</button>
+                </form>
+            </footer>
+        </div>
+
+        <!-- Right Side: Action Panel -->
+        <div class="action-panel">
+            <header class="panel-header action-tabs">
+                <div class="tab-group">
+                    <button class="tab-button active" data-tab="dashboards">Dashboards</button>
+                    <button class="tab-button" data-tab="charts">Charts</button>
+                    <button class="tab-button" data-tab="workflows">Workflows</button>
+                </div>
+                <div class="action-breadcrumb">
+                    <button id="add-server-btn">+ Add MCP Server</button>
+                    <button id="fullscreen-toggle-btn" class="fullscreen-btn" title="Toggle Fullscreen">⤢</button>
+                </div>
+            </header>
+            <div class="action-content">
+                <div id="dashboards" class="tab-content active">
+                    <h3>System Dashboards</h3>
+                    <p>Click on a dashboard to expand and view details.</p>
+                    <div class="accordion-container">
+                        <div class="accordion-item">
+                            <button class="accordion-header">System Health</button>
+                            <div class="accordion-panel">
+                                <div class="placeholder-widget">CPU Utilization</div>
+                                <div class="placeholder-widget">Memory Usage</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-header">Network Metrics</button>
+                            <div class="accordion-panel">
+                                <div class="placeholder-widget">Network I/O</div>
+                                <div class="placeholder-widget">Latency (ms)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="charts" class="tab-content">
+                    <div class="chart-header">
+                        <h3>Performance Metrics</h3>
+                        <div class="chart-type-selector">
+                            <label for="chart-type-select">Chart Type:</label>
+                            <select id="chart-type-select">
+                                <option value="line" selected>Line</option>
+                                <option value="bar">Bar</option>
+                                <option value="pie">Pie</option>
+                                <option value="scatter">Scatter</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performance-chart"></canvas>
+                    </div>
+                    <div class="chart-actions">
+                        <button id="add-to-dashboard-btn" class="action-btn">Add to Dashboard</button>
+                    </div>
+                </div>
+                <div id="workflows" class="tab-content">
+                    <h3>Available Workflows</h3>
+                    <p>Select a workflow to execute or view its status.</p>
+                    <div class="workflow-item">
+                        <span class="workflow-name">Deploy New Service</span>
+                        <div class="workflow-buttons">
+                            <button class="workflow-edit-btn">Edit</button>
+                            <button class="workflow-run-btn">Run</button>
+                        </div>
+                    </div>
+                    <div class="workflow-item">
+                        <span class="workflow-name">System Health Check</span>
+                        <div class="workflow-buttons">
+                            <button class="workflow-edit-btn">Edit</button>
+                            <button class="workflow-run-btn">Run</button>
+                        </div>
+                    </div>
+                    <div class="workflow-item">
+                        <span class="workflow-name">Backup Database</span>
+                        <div class="workflow-buttons">
+                            <button class="workflow-edit-btn">Edit</button>
+                            <button class="workflow-run-btn">Run</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal-overlay">
+        <div class="modal">
+            <header class="modal-header">
+                <h3>Data Source Settings</h3>
+                <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </header>
+            <div class="modal-body">
+                <p>Add a new connection to a data source.</p>
+                <form id="data-source-form">
+                    <div class="form-group">
+                        <label for="source-type">Data Source Type</label>
+                        <select id="source-type" name="source-type">
+                            <option value="oracle">Oracle</option>
+                            <option value="mysql">MySQL</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="rest-api">REST API</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="connection-name">Connection Name</label>
+                        <input type="text" id="connection-name" name="connection-name" placeholder="e.g., Production DB" required>
+                    </div>
+                    <button type="submit" class="action-btn">Add Connection</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Modal -->
+    <div class="modal-overlay" id="projects-modal-overlay">
+        <div class="modal projects-modal">
+            <header class="modal-header">
+                <h3>Projects</h3>
+                <button class="modal-close-btn" id="projects-modal-close-btn">&times;</button>
+            </header>
+            <div class="modal-body">
+                <div class="projects-list-container">
+                    <table class="projects-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Owner</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Mock data -->
+                            <tr>
+                                <td>PROJ-001</td>
+                                <td>Nexus-UI</td>
+                                <td>Main chat interface development</td>
+                                <td>Admin</td>
+                                <td class="status-active">Active</td>
+                                <td>2023-10-26</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button id="add-project-btn" class="action-btn">Add New Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Editor Modal -->
+    <div class="modal-overlay" id="workflow-editor-modal-overlay">
+        <div class="modal editor-modal">
+            <header class="modal-header">
+                <h3 id="workflow-editor-title">Edit Workflow</h3>
+                <button class="modal-close-btn" id="workflow-editor-close-btn">&times;</button>
+            </header>
+            <div class="modal-body">
+                <div class="code-editor-container">
+                    <textarea id="workflow-code-editor" spellcheck="false" placeholder="Enter your Python code here..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-workflow-btn" class="action-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Status Modal -->
+    <div class="modal-overlay" id="workflow-status-modal-overlay">
+        <div class="modal">
+            <header class="modal-header">
+                <h3 id="workflow-modal-title">Workflow Status</h3>
+                <button class="modal-close-btn" id="workflow-modal-close-btn">&times;</button>
+            </header>
+            <div class="modal-body">
+                <div class="workflow-progress-tracker">
+                    <div class="progress-step" data-step="1">
+                        <div class="progress-node">1</div>
+                        <div class="progress-label">Initialize</div>
+                    </div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="2">
+                        <div class="progress-node">2</div>
+                        <div class="progress-label">Execute</div>
+                    </div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="3">
+                        <div class="progress-node">3</div>
+                        <div class="progress-label">Finalize</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
